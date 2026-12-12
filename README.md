@@ -1,27 +1,59 @@
 # nRemote II
 
-nRemote II 是一款在 Windows 10 和 11 上遥控 TI-Nspire CX II 和 CX II CAS 的软件。用 USB 线将计算器接到电脑上，就可以在电脑上看到计算器的画面，用键盘和鼠标操作这台计算器。
+[![Build](https://github.com/Ziyang-Bai/nRemoteII/actions/workflows/build.yml/badge.svg)](https://github.com/Ziyang-Bai/nRemoteII/actions/workflows/build.yml)
 
-在 GitHub 的 Releases 中打开 **Nightly**，下载并解压 `nRemoteII-win64.zip`。要遥控计算器，还需下载 `nremoteii_agent.tns`。
+TI-Nspire CX II / CX II CAS 的 Windows 遥控软件，基于 Qt 6 和 Ndless SDK 构建。
 
-## 传送文件
+## 使用
 
-退出 TI 学生软件，打开 `bin/nRemoteII.exe`，点击“文件管理”，就可以在电脑和计算器之间传送文件。这个功能用的是计算器自带的文档服务，单独传文件无需安装 [Ndless](https://ndless.me/)。
+从 [Release](https://github.com/Ziyang-Bai/nRemoteII/releases) 下载 `nRemoteII-win64.zip` 和 `nremoteii_agent.tns`。
+退出 TI 学生软件，用 USB 线连接计算器，解压后运行 `bin/nRemoteII.exe`。
 
-Nightly 版直接使用 USB。若自行编译时加入了 TI NavNet，也可以在“连接设置”中选择“TI NavNet”，沿用 TI 学生软件的连接。
+用“文件管理”将 `nremoteii_agent.tns` 传入已安装 [Ndless](https://ndless.me/) 的计算器，关闭文件管理窗口。
+在计算器上打开 Agent，选择 **OS only**，然后在电脑上点击“连接”。只传文件无需安装 Ndless 和 Agent。
 
-## 遥控计算器
+遥控 Ndless 程序时，在 Agent 中选择 **Remote → Browse**，用 Tab 选择程序，按 Enter 打开。
+断开连接后 Agent 仍在运行，再次打开 Agent 选择 **Stop** 即可停止。请只连接可信的电脑。
 
-遥控需要用到一个在计算器上运行的小程序，叫做 Agent。装好 Ndless 后，用“文件管理”把 `nremoteii_agent.tns` 传到计算器上，关掉文件管理窗口。
+## 特性
 
-在计算器上打开这个文件，选 **OS only** 返回系统。此时在电脑上点击“连接”，就能看到计算器的画面。除了用电脑键盘和窗口右侧的虚拟键盘输入，在 6.4 版系统上还可以直接用鼠标点击、拖动。按 `F11` 可以切换全屏。
+- 实时显示计算器画面，支持整数缩放、平滑显示和全屏。
+- 支持电脑键盘、虚拟键盘和触摸板，系统版本为 6.4 时可用鼠标点击和拖动。
+- 支持上传、下载、重命名、删除文件和新建目录。
+- 支持遥控部分 Ndless 程序。
+- 支持[命令行](docs/ADVANCED.md)截图、按键、启动程序和传送文件。
 
-点击“断开”后，Agent 仍在运行，下次直接连接即可。要停止或更换 Agent，先断开连接，再在计算器上打开原来的文件，选 **Stop**。请只连接可信的电脑。
+## 按键
 
-## 运行 Ndless 程序
+| 按键 | 功能 |
+| --- | --- |
+| F1 / F2 / F3 | Scratchpad / Doc / Menu |
+| Home | 计算器主页 |
+| Enter / Alt+Enter | Enter / Return |
+| Tab / Shift+Tab | 选择下一个 / 上一个虚拟按键 |
+| 右击 Ctrl 或 Shift | 锁定或松开修饰键 |
+| F11 | 切换全屏 |
+| Ctrl+Home | 计算器关机 |
 
-有些 Ndless 程序会直接读键盘、往屏幕上画图。这时，即使能遥控计算器的系统，打开程序后画面也可能停住。
+## 构建
 
-可以先保存文档，打开 Agent，选 **Remote → Browse**，用 `Tab` 选中程序，按 `Enter` 打开。这种方法只适用于部分程序，遇到画面停住的情况，请用计算器上的按键退出。
+Windows 端需要 Visual Studio 2022、CMake 3.24 或更高版本和 Qt 6.8.3。
 
-[快捷键、命令行和编译方法](docs/ADVANCED.md) · [计算器端程序](device/README.md) · [GPL-3.0-only](LICENSE) · [Agent 附加许可和第三方声明](THIRD_PARTY_NOTICES.md)
+```powershell
+$env:QT_ROOT = "$HOME/Qt/6.8.3/msvc2022_64"
+cmake --preset msvc2022
+cmake --build --preset release
+ctest --preset release
+```
+
+[计算器端](device/README.md)需要 WSL/Linux、Ndless SDK 和 GNU Make。
+
+```sh
+make -C device
+```
+
+生成文件为 `build/device/nremoteii_agent.tns`。Windows 打包和 TI NavNet 的编译方法见[构建说明](docs/ADVANCED.md#自行编译)。
+
+## 许可证
+
+[GNU GPL v3.0](LICENSE) · [Agent 附加许可和第三方声明](THIRD_PARTY_NOTICES.md)
