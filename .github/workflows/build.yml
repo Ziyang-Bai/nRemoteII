@@ -56,21 +56,7 @@ jobs:
           make -C device
           mkdir packages
           cp build/device/nremoteii_agent.tns LICENSE THIRD_PARTY_NOTICES.md packages/
-      - name: Package Agent and SDK sources
-        shell: bash
-        run: |
-          sources="$RUNNER_TEMP/agent-source"
-          mkdir -p "$sources/Ndless" "$sources/third_party"
-          cp -r device shared LICENSE THIRD_PARTY_NOTICES.md "$sources/"
-          cp -r third_party/agent "$sources/third_party/"
-          git -C "$NDLESS_SDK/.." archive HEAD README.md Makefile.include \
-            ndless-sdk/{Makefile,include,libndls,libsyscalls,system,tools/zehn_loader,toolchain/build_toolchain.sh} \
-            | tar -x -C "$sources/Ndless"
-          mkdir -p "$sources/Ndless/ndless-sdk/thirdparty/zlib"
-          git -C "$NDLESS_SDK/thirdparty/zlib" archive HEAD \
-            | tar -x -C "$sources/Ndless/ndless-sdk/thirdparty/zlib"
-          cd "$sources"
-          zip -qr "$GITHUB_WORKSPACE/packages/nRemoteII-agent-source.zip" .
+          cp -r third_party/agent packages/
       - uses: actions/upload-artifact@v7
         with:
           name: nRemoteII-agent
@@ -98,7 +84,7 @@ jobs:
       - name: Package Windows build
         working-directory: windows
         run: |
-          mv ../packages/nRemoteII-agent-source.zip licenses/
+          mv ../packages/agent licenses/
           zip -qr ../packages/nRemoteII-win64.zip .
       - name: Update nightly release
         shell: bash

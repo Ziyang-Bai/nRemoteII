@@ -28,7 +28,9 @@ Windows 版的 NNSE 和 NavNet 封包、握手及校验和代码改自 Daniel Ta
 
 `device/sdk_9484d8d.h` 中的四组数据来自 [Ndless 的 libndls](https://github.com/ndless-nspire/Ndless/tree/9484d8da7c7a4dde9766138c2e42e1d1e3acfcd4/ndless-sdk/libndls)。2026 年 12 月 12 日，nRemote II 将 `isKeyPressed.c`、`sleep.c`、`touchpad.c` 和 `lcd_blit.cpp` 中四个函数的编译结果列为常量，用于识别程序所用的 SDK。原作者包括 Ndless 贡献者、Olivier ARMAND、Goplat 和 Fabian Vogt。这四个源文件在上述两个 SDK 版本中相同。
 
-**获取源码：** 解压 Nightly 的 Windows 版，打开 `licenses/nRemoteII-agent-source.zip`，即可查看 Agent 和 Ndless 的源码、MPL-1.1 许可原文及署名。源码包的 `third_party/agent` 目录还收录了 Newlib 的版权声明和 GCC 运行库例外条款。Agent 使用的 [zlib 1.2.11](https://github.com/madler/zlib/tree/cacf7f1d4e3d44d871b605da3b647f07d718623f) 由 Jean-loup Gailly 和 Mark Adler 编写。
+**获取源码：** [Nightly](https://github.com/Ziyang-Bai/nRemoteII/releases/tag/nightly) 末尾的链接指向该版本的源码。Agent 位于 `device/` 和 `shared/`，采用 MPL-1.1 的 Ndless 源码见上面的 SDK 链接。Agent 使用的 [zlib 1.2.11](https://github.com/madler/zlib/tree/cacf7f1d4e3d44d871b605da3b647f07d718623f) 由 Jean-loup Gailly 和 Mark Adler 编写。
+
+Windows 压缩包的 `licenses/agent` 目录收录了 MPL-1.1 原文、Newlib 版权声明和 GCC 运行库例外条款。
 
 计算器端的通信和回调处理参考了 [NspireAI](https://github.com/TypeThe0ry/NspireAI/tree/9b73b4a318fd2eda516bd735132e21ddf6b6ffee) 的研究记录，未包含其应用代码、素材或私有系统地址。
 
