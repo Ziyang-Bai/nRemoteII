@@ -97,7 +97,9 @@ jobs:
           path: packages
       - name: Package Windows build
         working-directory: windows
-        run: zip -qr ../packages/nRemoteII-win64.zip .
+        run: |
+          mv ../packages/nRemoteII-agent-source.zip licenses/
+          zip -qr ../packages/nRemoteII-win64.zip .
       - name: Update nightly release
         shell: bash
         env:
@@ -118,8 +120,8 @@ jobs:
               --latest=false --title Nightly
           fi
 
-          files=(packages/nRemoteII-win64.zip packages/nremoteii_agent.tns packages/nRemoteII-agent-source.zip)
-          gh release upload nightly "${files[@]}" packages/LICENSE packages/THIRD_PARTY_NOTICES.md --clobber
+          files=(packages/nRemoteII-win64.zip packages/nremoteii_agent.tns)
+          gh release upload nightly "${files[@]}" --clobber
 
           tag="$(gh api "repos/$GH_REPO/git/matching-refs/tags/nightly" \
             --jq '.[] | select(.ref == "refs/tags/nightly") | .object.sha')"
