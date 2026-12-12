@@ -118,8 +118,8 @@ jobs:
               --latest=false --title Nightly
           fi
 
-          gh release upload nightly packages/nRemoteII-win64.zip packages/nremoteii_agent.tns \
-            packages/nRemoteII-agent-source.zip packages/LICENSE packages/THIRD_PARTY_NOTICES.md --clobber
+          files=(packages/nRemoteII-win64.zip packages/nremoteii_agent.tns packages/nRemoteII-agent-source.zip)
+          gh release upload nightly "${files[@]}" packages/LICENSE packages/THIRD_PARTY_NOTICES.md --clobber
 
           tag="$(gh api "repos/$GH_REPO/git/matching-refs/tags/nightly" \
             --jq '.[] | select(.ref == "refs/tags/nightly") | .object.sha')"
@@ -131,11 +131,16 @@ jobs:
               -f ref=refs/tags/nightly -f "sha=$GITHUB_SHA"
           fi
 
-          gh release edit nightly --draft=false --prerelease --latest=false --title Nightly \
-            --notes-file - <<EOF
-          [Windows 版](https://github.com/$GH_REPO/releases/download/nightly/nRemoteII-win64.zip) · [计算器端 Agent](https://github.com/$GH_REPO/releases/download/nightly/nremoteii_agent.tns)
-
-          解压后打开 bin/nRemoteII.exe，通过 USB 连接计算器。这个版本使用 Agent 直连，不含 TI 学生软件的 NavNet 桥接程序。
-
-          [使用说明和源码](https://github.com/$GH_REPO/tree/$GITHUB_SHA) · [Agent 和 Ndless 源码（含 MPL-1.1 许可）](https://github.com/$GH_REPO/releases/download/nightly/nRemoteII-agent-source.zip)
-          EOF
+          {
+            echo "Unstable nRemote II packages built from $GH_REPO@$GITHUB_SHA."
+            echo
+            echo "This prerelease is updated automatically after successful default-branch builds."
+            echo
+            for file in "${files[@]}"; do
+              name="${file##*/}"
+              printf -- '- [%s](https://github.com/%s/releases/download/nightly/%s)\n' \
+                "$name" "$GH_REPO" "$name"
+            done
+            echo
+            echo "Source and build instructions: https://github.com/$GH_REPO/tree/$GITHUB_SHA"
+          } | gh release edit nightly --draft=false --prerelease --latest=false --title Nightly --notes-file -
