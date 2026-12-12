@@ -1,0 +1,126 @@
+name: Build and Release
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != format('refs/heads/{0}', github.event.repository.default_branch) }}
+
+jobs:
+  build:
+    name: Windows
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install Qt
+        shell: pwsh
+        run: |
+          python -m pip install aqtinstall==3.3.0
+          python -m aqt install-qt windows desktop 6.8.3 win64_msvc2022_64 -O "$env:RUNNER_TEMP/Qt" --archives qtbase qtdeclarative
+          "QT_ROOT=$env:RUNNER_TEMP/Qt/6.8.3/msvc2022_64" >> $env:GITHUB_ENV
+      - name: Configure
+        run: cmake --preset msvc2022 -DNREMOTE_ENABLE_NAVNET=OFF
+      - name: Build
+        run: cmake --build --preset release --parallel 2
+      - name: Test
+        run: ctest --preset release
+      - name: Package
+        run: cmake --install build/msvc2022 --config Release --prefix "${{ runner.temp }}/nremoteii-package"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nRemoteII-host-win64
+          path: ${{ runner.temp }}/nremoteii-package
+          if-no-files-found: error
+          retention-days: 14
+
+  nspire:
+    name: TI-Nspire CX II
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+      - uses: Ziyang-Bai/setup-ndless@v1
+        with:
+          ndless-ref: 37d61aa22762171ffc9b0abf2565f13d09aec70f
+      - name: Build Agent
+        run: |
+          make -C device
+          mkdir packages
+          cp build/device/nremoteii_agent.tns LICENSE THIRD_PARTY_NOTICES.md packages/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nRemoteII-agent
+          path: packages
+          if-no-files-found: error
+          retention-days: 14
+
+  nightly:
+    needs: [build, nspire]
+    if: >-
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: nRemoteII-host-win64
+          path: windows
+      - uses: actions/download-artifact@v8
+        with:
+          name: nRemoteII-agent
+          path: packages
+      - name: Package Windows build
+        working-directory: windows
+        run: zip -qr ../packages/nRemoteII-win64.zip .
+      - name: Update nightly release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          latest="$(gh api "repos/$GH_REPO/commits/$DEFAULT_BRANCH" --jq .sha)"
+          if [[ "$latest" != "$GITHUB_SHA" ]]; then
+            echo "Skipping nightly for superseded commit $GITHUB_SHA"
+            exit 0
+          fi
+
+          release_id="$(gh api --paginate "repos/$GH_REPO/releases?per_page=100" \
+            --jq '.[] | select(.tag_name == "nightly") | .id')"
+          if [[ -z "$release_id" ]]; then
+            gh release create nightly --draft --target "$GITHUB_SHA" --prerelease \
+              --latest=false --title Nightly
+          fi
+
+          gh release upload nightly packages/nRemoteII-win64.zip packages/nremoteii_agent.tns \
+            packages/LICENSE packages/THIRD_PARTY_NOTICES.md --clobber
+
+          tag="$(gh api "repos/$GH_REPO/git/matching-refs/tags/nightly" \
+            --jq '.[] | select(.ref == "refs/tags/nightly") | .object.sha')"
+          if [[ -n "$tag" ]]; then
+            gh api --method PATCH "repos/$GH_REPO/git/refs/tags/nightly" \
+              -f "sha=$GITHUB_SHA" -F force=true
+          else
+            gh api --method POST "repos/$GH_REPO/git/refs" \
+              -f ref=refs/tags/nightly -f "sha=$GITHUB_SHA"
+          fi
+
+          gh release edit nightly --draft=false --prerelease --latest=false --title Nightly \
+            --notes-file - <<EOF
+          [Windows 版](https://github.com/$GH_REPO/releases/download/nightly/nRemoteII-win64.zip) · [计算器端 Agent](https://github.com/$GH_REPO/releases/download/nightly/nremoteii_agent.tns)
+
+          解压后打开 bin/nRemoteII.exe，通过 USB 连接计算器。这个版本使用 Agent 直连，不含 TI 学生软件的 NavNet 桥接程序。
+
+          [使用说明和源码](https://github.com/$GH_REPO/tree/$GITHUB_SHA)
+          EOF

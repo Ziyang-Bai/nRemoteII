@@ -1,0 +1,29 @@
+{
+  "version": 5,
+  "cmakeMinimumRequired": { "major": 3, "minor": 24, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "msvc2022",
+      "displayName": "Windows x64 / MSVC 2022 / Qt 6",
+      "generator": "Visual Studio 17 2022",
+      "architecture": "x64",
+      "binaryDir": "${sourceDir}/build/msvc2022",
+      "cacheVariables": {
+        "CMAKE_PREFIX_PATH": "$env{QT_ROOT}",
+        "BUILD_TESTING": true
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "release", "configurePreset": "msvc2022", "configuration": "Release" }
+  ],
+  "testPresets": [
+    {
+      "name": "release",
+      "configurePreset": "msvc2022",
+      "configuration": "Release",
+      "output": { "outputOnFailure": true },
+      "environment": { "PATH": "$env{QT_ROOT}/bin;$penv{PATH}" }
+    }
+  ]
+}
