@@ -1,4 +1,24 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: MPL-1.1
+/*
+ * The contents of this file are subject to the Mozilla Public License
+ * Version 1.1 (the "License"); you may not use this file except in
+ * compliance with the License. You may obtain a copy of the License at
+ * https://www.mozilla.org/MPL/1.1/
+ *
+ * Software distributed under the License is distributed on an "AS IS"
+ * basis, WITHOUT WARRANTY OF ANY KIND, either express or implied. See the
+ * License for the specific language governing rights and limitations
+ * under the License.
+ *
+ * The Original Code is Ndless libndls (isKeyPressed.c, sleep.c,
+ * touchpad.c and lcd_blit.cpp). The Initial Developers include
+ * Olivier ARMAND (Copyright (C) 2010-2011), Goplat (Copyright (C) 2011)
+ * and Fabian Vogt (Copyright (C) 2016). All Rights Reserved.
+ * Contributors include miracade, Olivier ARMAND and the Ndless contributors.
+ *
+ * 2026-12-12: nRemote II stored the compiled routines as matching data.
+ * Source and notices: ../THIRD_PARTY_NOTICES.md.
+ */
 #pragma once
 
 #include <cstdint>

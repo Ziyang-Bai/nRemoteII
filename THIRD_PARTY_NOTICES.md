@@ -24,9 +24,21 @@ Windows 版的 NNSE 和 NavNet 封包、握手及校验和代码改自 Daniel Ta
 
 ## Ndless SDK 和 NspireAI
 
-Agent 使用 [Ndless SDK](https://github.com/ndless-nspire/Ndless/tree/37d61aa22762171ffc9b0abf2565f13d09aec70f)。头文件属于公有领域，链接进程序的代码保留各自的许可。其中系统对话框代码采用 MPL-1.1，版权归 Olivier ARMAND 及其他贡献者所有。Agent 目前用于本地试验，发布同时含有 GPLv3 和 MPL-1.1 代码的二进制文件前，须另行核查许可。
+计算器端的 Agent 使用 [Ndless SDK](https://github.com/ndless-nspire/Ndless/tree/37d61aa22762171ffc9b0abf2565f13d09aec70f)。SDK 的头文件和启动文件属于公有领域。libndls、libsyscalls 和 Zehn 加载器中的 Ndless 代码按 MPL-1.1 提供，另有声明的文件沿用各自的许可。对话框代码的作者包括 Olivier ARMAND 和 Delta。
+
+`device/sdk_9484d8d.h` 中的四组数据来自 [Ndless 的 libndls](https://github.com/ndless-nspire/Ndless/tree/9484d8da7c7a4dde9766138c2e42e1d1e3acfcd4/ndless-sdk/libndls)。2026 年 12 月 12 日，nRemote II 将 `isKeyPressed.c`、`sleep.c`、`touchpad.c` 和 `lcd_blit.cpp` 中四个函数的编译结果列为常量，用于识别程序所用的 SDK。原作者包括 Ndless 贡献者、Olivier ARMAND、Goplat 和 Fabian Vogt。这四个源文件在上述两个 SDK 版本中相同。
+
+**获取源码：** Nightly 中的 `nRemoteII-agent-source.zip` 附有 Agent、上述 MPL-1.1 代码及其源码、许可原文和署名。压缩包中的 `third_party/agent` 还收录了 Newlib 的版权声明和 GCC 运行库例外条款。Agent 使用的 [zlib 1.2.11](https://github.com/madler/zlib/tree/cacf7f1d4e3d44d871b605da3b647f07d718623f) 由 Jean-loup Gailly 和 Mark Adler 编写。
 
 计算器端的通信和回调处理参考了 [NspireAI](https://github.com/TypeThe0ry/NspireAI/tree/9b73b4a318fd2eda516bd735132e21ddf6b6ffee) 的研究记录，未包含其应用代码、素材或私有系统地址。
+
+## Agent 的 Ndless 附加许可
+
+以下许可只适用于 `device/` 和 `shared/` 中标明此项许可的 nRemote II 代码。Windows 客户端仍采用 GPL-3.0-only，Ndless 的代码保留原许可。
+
+**Additional permission under GNU GPL version 3 section 7**
+
+For the nRemote II code in `device/` and `shared/` that refers to this permission, if you modify that code, or any covered work based on it, by linking or combining it with the Ndless SDK (or a modified version of that SDK), including its loader and routines covered by the Mozilla Public License version 1.1, the licensors of that nRemote II code grant you additional permission to convey the resulting work. Corresponding Source for a non-source form of such a combination shall include the source code for the parts of the Ndless SDK used as well as that of the covered work.
 
 ## TI NavNet
 

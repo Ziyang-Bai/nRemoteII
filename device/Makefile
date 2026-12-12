@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
+# Ndless additional permission: ../THIRD_PARTY_NOTICES.md
 DEVICE_DIR := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
 NDLESS_SDK ?= $(shell nspire-tools path)
 OUT_DIR ?= $(DEVICE_DIR)../build/device

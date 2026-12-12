@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
+// Ndless additional permission: ../THIRD_PARTY_NOTICES.md
 #include <os.h>
 #include "picker.h"
 #include "resident.h"

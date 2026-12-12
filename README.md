@@ -24,4 +24,4 @@ Nightly 版直接使用 USB。若自行编译时加入了 TI NavNet，也可以�
 
 可以先保存文档，打开 Agent，选 **Remote → Browse**，用 `Tab` 选中程序，按 `Enter` 打开。这种方法只适用于部分程序，遇到画面停住的情况，请用计算器上的按键退出。
 
-[快捷键、命令行和编译方法](docs/ADVANCED.md) · [计算器端程序](device/README.md) · [GPL-3.0-only](LICENSE) · [第三方声明](THIRD_PARTY_NOTICES.md)
+[快捷键、命令行和编译方法](docs/ADVANCED.md) · [计算器端程序](device/README.md) · [GPL-3.0-only](LICENSE) · [Agent 附加许可和第三方声明](THIRD_PARTY_NOTICES.md)

@@ -56,6 +56,21 @@ jobs:
           make -C device
           mkdir packages
           cp build/device/nremoteii_agent.tns LICENSE THIRD_PARTY_NOTICES.md packages/
+      - name: Package Agent and SDK sources
+        shell: bash
+        run: |
+          sources="$RUNNER_TEMP/agent-source"
+          mkdir -p "$sources/Ndless" "$sources/third_party"
+          cp -r device shared LICENSE THIRD_PARTY_NOTICES.md "$sources/"
+          cp -r third_party/agent "$sources/third_party/"
+          git -C "$NDLESS_SDK/.." archive HEAD README.md Makefile.include \
+            ndless-sdk/{Makefile,include,libndls,libsyscalls,system,tools/zehn_loader,toolchain/build_toolchain.sh} \
+            | tar -x -C "$sources/Ndless"
+          mkdir -p "$sources/Ndless/ndless-sdk/thirdparty/zlib"
+          git -C "$NDLESS_SDK/thirdparty/zlib" archive HEAD \
+            | tar -x -C "$sources/Ndless/ndless-sdk/thirdparty/zlib"
+          cd "$sources"
+          zip -qr "$GITHUB_WORKSPACE/packages/nRemoteII-agent-source.zip" .
       - uses: actions/upload-artifact@v7
         with:
           name: nRemoteII-agent
@@ -104,7 +119,7 @@ jobs:
           fi
 
           gh release upload nightly packages/nRemoteII-win64.zip packages/nremoteii_agent.tns \
-            packages/LICENSE packages/THIRD_PARTY_NOTICES.md --clobber
+            packages/nRemoteII-agent-source.zip packages/LICENSE packages/THIRD_PARTY_NOTICES.md --clobber
 
           tag="$(gh api "repos/$GH_REPO/git/matching-refs/tags/nightly" \
             --jq '.[] | select(.ref == "refs/tags/nightly") | .object.sha')"
@@ -122,5 +137,5 @@ jobs:
 
           解压后打开 bin/nRemoteII.exe，通过 USB 连接计算器。这个版本使用 Agent 直连，不含 TI 学生软件的 NavNet 桥接程序。
 
-          [使用说明和源码](https://github.com/$GH_REPO/tree/$GITHUB_SHA)
+          [使用说明和源码](https://github.com/$GH_REPO/tree/$GITHUB_SHA) · [Agent 和 Ndless 源码（含 MPL-1.1 许可）](https://github.com/$GH_REPO/releases/download/nightly/nRemoteII-agent-source.zip)
           EOF

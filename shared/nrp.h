@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
+/* Ndless additional permission: ../THIRD_PARTY_NOTICES.md */
 #ifndef NREMOTE_NRP_H
 #define NREMOTE_NRP_H
 

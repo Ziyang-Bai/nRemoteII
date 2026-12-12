@@ -50,4 +50,4 @@ make -C device
 
 - [NspireAI 的通信试验](https://github.com/TypeThe0ry/NspireAI/blob/9b73b4a318fd2eda516bd735132e21ddf6b6ffee/docs/test-status.md#L3500-L3550)：首次写入、回调和读取返回值。
 - Ndless：[系统调用](https://github.com/ndless-nspire/Ndless/tree/37d61aa22762171ffc9b0abf2565f13d09aec70f/ndless-sdk/include)、[中断处理](https://github.com/ndless-nspire/Ndless/blob/37d61aa22762171ffc9b0abf2565f13d09aec70f/ndless/src/resources/ints.c)、[对话框](https://github.com/ndless-nspire/Ndless/blob/37d61aa22762171ffc9b0abf2565f13d09aec70f/ndless-sdk/libndls/_show_msgbox.c)和[时钟](https://github.com/ndless-nspire/Ndless/blob/37d61aa22762171ffc9b0abf2565f13d09aec70f/ndless-sdk/libsyscalls/stdlib.cpp)。
-- [GPL-3.0-only](../LICENSE) · [SDK 许可和第三方声明](../THIRD_PARTY_NOTICES.md)
+- [GPL-3.0-only](../LICENSE) · [Ndless 附加许可和第三方声明](../THIRD_PARTY_NOTICES.md) · [MPL-1.1](../third_party/agent/Mozilla-Public-License-v1.1.html)
